@@ -291,13 +291,20 @@ main { max-width: 860px; margin: 0 auto; padding: 18px 16px 96px; }
 .menu button.danger { color: var(--rouge); }
 .menu button.annuler { text-align: center; color: var(--doux); margin-top: 4px; }
 
+/* Centré par les marges, pas par `left: 50%` : avec `left: 50%`, la largeur
+   disponible pour le texte n'était que la moitié de l'écran — 188 px sur un
+   téléphone de 375. Un message de deux phrases s'y tassait en colonne et
+   sortait de la pastille. Et un rayon de 999 px sur une boîte haute dessine
+   une ellipse qui mange ses propres coins : 16 px tient sur plusieurs lignes. */
 #toast {
-  position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px);
-  background: var(--texte); color: var(--fond); padding: 11px 18px; border-radius: 999px;
-  font-size: 14px; opacity: 0; pointer-events: none; transition: .2s; z-index: 90;
-  max-width: calc(100% - 32px); text-align: center; box-shadow: var(--ombre);
+  position: fixed; left: 16px; right: 16px; bottom: 22px; margin-inline: auto;
+  width: fit-content; max-width: min(520px, calc(100% - 32px));
+  transform: translateY(20px);
+  background: var(--texte); color: var(--fond); padding: 11px 18px; border-radius: 16px;
+  font-size: 14px; line-height: 1.45; opacity: 0; pointer-events: none; transition: .2s;
+  z-index: 90; text-align: center; box-shadow: var(--ombre);
 }
-#toast.on { opacity: 1; transform: translate(-50%, 0); }
+#toast.on { opacity: 1; transform: translateY(0); }
 
 /* ------------------------------------------------------------- éditeur */
 

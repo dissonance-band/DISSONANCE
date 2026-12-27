@@ -218,7 +218,11 @@
       '<button class="b" data-p="enr">🎙 Enregistrer</button>' +
       '<button class="b" data-p="imp">+ Importer un fichier</button>' +
       '<button class="b" data-p="studio">🎛 Studio</button>' +
-      '<input type="file" id="fich-audio" accept="audio/*" multiple hidden>' +
+      // Pas de `accept` : iOS traduit ce filtre en types de fichiers Apple, et
+      // grise tout ce qu’il ne reconnaît pas — un .opus, un .webm, ou un
+      // fichier téléchargé dont il n’a pas deviné le type. On laisse donc
+      // choisir n’importe quoi, et c’est `sonder()` qui tranche après coup.
+      '<input type="file" id="fich-audio" multiple hidden>' +
       '</div>' +
       '<p class="projet-l" id="projet-l" hidden></p>' +
       '<div id="liste-pistes"><p class="indic">…</p></div>' +
@@ -503,22 +507,41 @@
     if (trop.length) { toast('Fichier trop lourd (plus de 120 Mo).'); return; }
     toast(liste.length > 1 ? 'Import de ' + liste.length + ' fichiers…' : 'Import…');
 
+    var refuses = [];
     liste.reduce(function (chaine, f) {
       return chaine.then(function () {
-        return P.dureeDe(f).then(function (d) {
+        return P.sonder(f).then(function (son) {
+          if (!son.ok) { refuses.push(f); return; }
           return P.ajouter({
             id: K.uid(), chansonId: chanson.id,
             nom: f.name.replace(/\.[^.]+$/, ''),
             etiquette: 'maquette', mime: f.type || 'audio/mpeg',
-            taille: f.size, duree: d, date: Date.now(),
+            taille: f.size, duree: son.duree, date: Date.now(),
             blob: f, reperes: []
           });
         });
       });
     }, Promise.resolve()).then(function () {
-      toast('Importé.');
+      var pris = liste.length - refuses.length;
+      if (refuses.length) toast(pourquoiRefuse(refuses, pris));
+      else toast('Importé.');
       UI.rafraichir(chanson, parties);
     }).catch(function () { toast('Import impossible.'); });
+  }
+
+  /** « Import impossible » n’apprend rien. Dire quel fichier, et quoi faire. */
+  function pourquoiRefuse(refuses, pris) {
+    var f = refuses[0];
+    var ext = (f.name.match(/\.([^.]+)$/) || ['', ''])[1].toLowerCase();
+    var reste = pris ? ' (' + pris + ' importé' + (pris > 1 ? 's' : '') + ' quand même)' : '';
+    if (ext === 'zip' || ext === 'rar' || ext === '7z') {
+      return '« ' + f.name + ' » est une archive, pas un son. Décompresse-la et dépose le fichier audio qui est dedans.' + reste;
+    }
+    if (refuses.length > 1) {
+      return refuses.length + ' fichiers illisibles par ce navigateur' + reste + '. Convertis-les en MP3 ou en M4A.';
+    }
+    return '« ' + f.name + ' » : ce navigateur ne sait pas lire ce format' +
+      (ext ? ' (.' + ext + ')' : '') + '. Convertis-le en MP3 ou en M4A.' + reste;
   }
 
   /* ------------------------------------------------------------- enregistreur */

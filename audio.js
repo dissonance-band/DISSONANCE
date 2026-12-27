@@ -292,13 +292,46 @@
     });
   }
 
+  /** Ce fichier est-il de l’audio que ce navigateur sait lire ?
+
+      `dureeDe` renvoie 0 aussi bien pour « illisible » que pour « durée
+      inconnue » : les deux se confondent. À l’import ça ne suffit pas — un
+      .zip entrerait dans le carnet comme une piste muette de 0 seconde.
+
+      Seul `onerror` est un verdict : le navigateur a essayé de décoder et n’a
+      pas pu. Un dépassement de délai, lui, ne prouve rien (un gros fichier sur
+      un téléphone est lent) : on accepte, avec une durée inconnue. */
+  function sonder(blob) {
+    return new Promise(function (res) {
+      var url = URL.createObjectURL(blob);
+      var a = new Audio();
+      var fini = function (r) { URL.revokeObjectURL(url); res(r); };
+      var garde = setTimeout(function () { fini({ ok: true, duree: 0 }); }, 8000);
+      a.onloadedmetadata = function () {
+        if (a.duration === Infinity || isNaN(a.duration)) {
+          a.currentTime = 1e101;
+          a.ontimeupdate = function () {
+            a.ontimeupdate = null;
+            clearTimeout(garde);
+            fini({ ok: true, duree: a.duration === Infinity ? 0 : a.duration });
+          };
+        } else {
+          clearTimeout(garde);
+          fini({ ok: true, duree: a.duration });
+        }
+      };
+      a.onerror = function () { clearTimeout(garde); fini({ ok: false, duree: 0 }); };
+      a.src = url;
+    });
+  }
+
   var ETIQUETTES = ['instru', 'idée', 'maquette', 'répète', 'live', 'référence'];
 
   window.Pistes = {
     lister: lister, toutes: toutes, obtenir: obtenir, ajouter: ajouter,
     supprimer: supprimer, maj: maj, comptes: comptes, poidsTotal: poidsTotal,
     Enregistreur: Enregistreur, possible: possible, formatDispo: formatDispo,
-    extension: extension, mmss: mmss, poids: poids, dureeDe: dureeDe,
+    extension: extension, mmss: mmss, poids: poids, dureeDe: dureeDe, sonder: sonder,
     lireProjet: lireProjet, ecrireProjet: ecrireProjet, effacerProjet: effacerProjet,
     ETIQUETTES: ETIQUETTES
   };
