@@ -783,7 +783,8 @@
     var onglets = [
       ['demarrer', 'Pour commencer', aideDemarrer],
       ['ecrire', 'Écrire une chanson', aideEcrire],
-      ['partager', 'Partager au groupe', aidePartager]
+      ['partager', 'Partager au groupe', aidePartager],
+      ['groupe', 'Monter un groupe', aideGroupe]
     ];
     var demande = V.route().params.onglet;
     var choisi = onglets.filter(function (o) { return o[0] === demande; })[0] || onglets[0];
@@ -848,6 +849,117 @@
       'Et tu peux y écrire tes propres morceaux : ils restent sur ton téléphone, personne ne les voit.</p>';
 
     h += '<p class="centre"><a class="btn" href="#/aide/ecrire">Écrire une chanson →</a></p>';
+    return h;
+  }
+
+  /* Ce qui fait qu'un groupe tient ou se défait, et qui ne s'apprend pas en
+     jouant. Rien ici n'est une loi : c'est de l'artisanat, et les avis sont
+     signalés comme tels. */
+  function aideGroupe() {
+    var h = '<div class="encart"><p><b>Rien de musical ici.</b> Un groupe se défait rarement ' +
+      'pour une raison musicale. Il se défait sur un agenda jamais fixé, une partie jamais ' +
+      'apprise, ou de l’argent dont personne n’a parlé. Ça se joue en dehors des répètes.</p></div>';
+
+    h += '<h2 class="sect">Les trois questions du premier mois</h2>' +
+      '<p class="aide">Tant qu’elles ne sont pas tranchées, chacun suppose sa propre réponse — ' +
+      'et le désaccord se découvre six mois plus tard, en pleine tension.</p>' +
+      '<div class="regles">' +
+      regle('1', 'Où on va', 'Jouer entre nous le samedi, ou viser la scène ? <b>Les deux réponses ' +
+        'sont bonnes.</b> C’est l’absence de réponse qui ne l’est pas : elle laisse le batteur ' +
+        'croire qu’on monte un projet pendant que le bassiste croit qu’on se détend.') +
+      regle('2', 'Combien on donne', 'Une répète par semaine ou une par mois ? Deux heures ou quatre ? ' +
+        'Un jour fixe ou au feeling ? <b>Écrivez-le.</b> Le jour fixe est ce qui sépare un groupe ' +
+        'd’un projet qui n’a jamais commencé.') +
+      regle('3', 'Qui paie quoi', 'Local, cordes, câbles, essence. Tant que les sommes sont petites, ' +
+        'personne n’en parle. Quand elles grossissent, il est trop tard pour en parler calmement.') +
+      '</div>';
+
+    h += '<h2 class="sect">Le répertoire de départ</h2>' +
+      '<ul class="puces">' +
+      '<li><b>Choisir dans la tessiture du chanteur</b>, pas dans ce que les guitaristes aiment. ' +
+      'Un morceau trop haut s’entend tout de suite et ne se rattrape pas. ' +
+      'Testez la transposition <b>avant</b> de travailler le morceau : les boutons <b>−</b> et <b>+</b> ' +
+      'de la barre déplacent tous les accords d’un coup.</li>' +
+      '<li><b>Huit à dix morceaux</b> pour tenir quarante minutes. C’est le format d’une première scène.</li>' +
+      '<li><b>Mélangez les niveaux.</b> Des morceaux faciles qui sonnent, et un ou deux qui vous font ' +
+      'progresser. Un répertoire entièrement au-dessus de votre niveau ne se termine jamais.</li>' +
+      '<li><b>Reprises ou compos ?</b> Les reprises apprennent vite à jouer ensemble, parce que tout ' +
+      'le monde entend déjà le résultat visé. Les compos donnent au groupe une raison d’exister. ' +
+      '<i>Mon avis :</i> commencer largement par des reprises, et inverser à mesure que les vôtres tiennent debout.</li>' +
+      '</ul>';
+
+    h += '<h2 class="sect">Ce qui fait une répète utile</h2>' +
+      '<div class="encart"><p><b>La règle qui change tout : on arrive en sachant sa partie.</b> ' +
+      'Une répète sert à jouer <i>ensemble</i>, pas à apprendre seul devant les autres. ' +
+      'C’est exactement la raison d’être de ce répertoire : chacun l’a dans sa poche, ' +
+      'et personne ne peut dire qu’il ne savait pas quoi travailler.</p></div>' +
+      '<ul class="puces">' +
+      '<li><b>Fixez l’ordre avant d’arriver</b>, même pour une simple répète. Une setlist évite ' +
+      'le quart d’heure de « on joue quoi ? », qui revient à chaque fois.</li>' +
+      '<li><b>Enregistrez chaque répète.</b> Un téléphone posé au milieu de la pièce suffit. C’est ' +
+      'l’outil de progrès le moins cher qui existe, parce que ce qu’on croit avoir joué et ce qu’on ' +
+      'a joué sont deux choses différentes. Le bouton <b>🎙 Enregistrer</b> de chaque chanson range ' +
+      'la prise avec le morceau.</li>' +
+      '<li><b>Ne passez pas la répète à jammer.</b> C’est agréable et ça n’avance rien. Vingt minutes ' +
+      'à la fin, pas deux heures au milieu.</li>' +
+      '<li><b>Terminez sur un morceau qui marche.</b> On repart avec l’envie de revenir, pas sur ' +
+      'l’impression d’avoir échoué.</li>' +
+      '</ul>';
+
+    h += '<h2 class="sect">Les rôles : pas une hiérarchie, des propriétaires</h2>' +
+      '<p class="aide">Toute tâche sans responsable nommé n’est faite par personne. Au début, ce peut ' +
+      'être la même personne pour tout — ce qui compte est que ce soit dit à voix haute.</p>' +
+      '<ul class="puces">' +
+      '<li>Qui <b>compte le départ</b> et tient le tempo (le plus souvent la batterie).</li>' +
+      '<li>Qui <b>tient le répertoire et les setlists</b> — dans cette app, celui qui pousse le fichier.</li>' +
+      '<li>Qui <b>parle aux salles</b>, répond aux messages, négocie les dates.</li>' +
+      '<li>Qui <b>s’occupe du matériel commun</b> et sait ce qui manque.</li>' +
+      '</ul>';
+
+    h += '<h2 class="sect">Ce qui tue les groupes</h2>' +
+      '<div class="encart attention"><p><b>L’agenda jamais fixé.</b> La cause la plus banale, et de ' +
+      'loin la plus fréquente. Sans jour fixe, la répète devient facultative, puis rare, puis ' +
+      'personne n’annonce rien et c’est fini sans que ce soit décidé.</p></div>' +
+      '<div class="encart attention"><p><b>Celui qui n’apprend jamais sa partie.</b> Toléré trois mois, ' +
+      'il devient le sujet de toutes les conversations <i>hors</i> répète. Il faut le dire tôt, une ' +
+      'fois, calmement et en face — pas après, et pas aux autres.</p></div>' +
+      '<div class="encart attention"><p><b>Critiquer la personne au lieu de la partie.</b> ' +
+      '« Ta basse couvre le chant sur le refrain » se répare en cinq minutes. ' +
+      '« Tu joues toujours trop fort » ne se répare pas, parce que ce n’est plus une remarque ' +
+      'sur la musique.</p></div>' +
+      '<div class="encart attention"><p><b>Attendre d’être prêt pour jouer en public.</b> ' +
+      'On n’est jamais prêt. Le premier concert apprend davantage que trois mois de cave — ' +
+      'et un groupe sans date au calendrier perd sa raison de répéter.</p></div>';
+
+    h += '<h2 class="sect">L’argent, et les droits</h2>' +
+      '<ul class="puces">' +
+      '<li><b>Par défaut, partage égal des cachets.</b> C’est simple, et la simplicité évite les ' +
+      'disputes. Si vous choisissez autre chose, écrivez-le <b>avant</b> le premier concert payé.</li>' +
+      '<li><b>Les frais communs</b> : un pot commun, ou quelqu’un qui avance et se fait rembourser. ' +
+      'Peu importe lequel — décidez-en un.</li>' +
+      '<li><b>Les droits d’auteur ne sont pas le cachet.</b> Ils récompensent qui a écrit, pas qui a ' +
+      'joué ce soir-là. En France ils se gèrent via la SACEM, qui demande de déclarer la part de ' +
+      'chacun sur les paroles et sur la musique. Ce n’est pas nécessaire pour jouer ; ça le devient ' +
+      'le jour où vous êtes diffusés.</li>' +
+      '</ul>' +
+      '<div class="encart attention"><p><b>Et celui-là vous concerne déjà.</b> Les instrumentales de ' +
+      'ce répertoire <b>ne sont pas libres de droits</b> : elles sont gratuites pour un usage non ' +
+      'commercial et exigent de créditer le producteur. Sortir sur les plateformes demande d’acheter ' +
+      'une licence, beat par beat. Le producteur et les conditions sont écrits en tête de chaque ' +
+      'chanson.</p></div>';
+
+    h += '<h2 class="sect">Jouer en public, tôt</h2>' +
+      '<ul class="puces">' +
+      '<li><b>Trois morceaux suffisent</b> pour une scène ouverte, un bar, l’anniversaire de ' +
+      'quelqu’un. N’attendez pas d’avoir un set complet.</li>' +
+      '<li><b>Ce qu’aucune répète n’apprend</b> : jouer avec un son qu’on n’a pas choisi, continuer ' +
+      'quand quelqu’un se trompe, se compter sans se regarder, et tenir un tempo que la salle ' +
+      'déforme.</li>' +
+      '<li><b>Enregistrez ce premier concert</b>, même mal, même au téléphone. Vous apprendrez plus ' +
+      'en le réécoutant qu’en le jouant.</li>' +
+      '</ul>';
+
+    h += '<p class="centre"><a class="btn" href="#/aide/demarrer">Se servir de l’app →</a></p>';
     return h;
   }
 
