@@ -47,7 +47,7 @@
       '<button type="button" class="b" data-ed="cle">Tonalité ?</button>' +
       '<div class="grow"></div>' +
       '<button type="button" class="b" data-ed="apercu">Aperçu</button>' +
-      '<a class="b" href="#/aide" target="_self">Syntaxe ?</a>' +
+      '<a class="b" href="#/aide/ecrire" target="_self">Syntaxe ?</a>' +
       '</div>' +
       '<div class="palette" id="palette"></div>' +
       '<div class="prop" id="prop" hidden></div>' +
@@ -529,7 +529,7 @@
     h += '<div class="bloc-reglage"><h2>À propos</h2>' +
       '<p class="aide">Carnet ' + K.VERSION + ' · ' + state.chansons.length + ' chanson(s) à toi, ' +
       K.groupe.length + ' dans le répertoire du groupe.</p>' +
-      '<p class="aide"><a href="#/aide">Comment écrire une chanson →</a></p>' +
+      '<p class="aide"><a href="#/aide/ecrire">Comment écrire une chanson →</a></p>' +
       (K.depot ? '<p class="aide"><a href="https://github.com/' + esc(K.depot.owner) + '/' + esc(K.depot.repo) + '" target="_blank" rel="noopener">Le dépôt du groupe sur GitHub →</a></p>' : '') +
       '<p class="aide">Installation : sur téléphone, « Ajouter à l’écran d’accueil ». L’app marche ensuite sans réseau, en répète comme en concert.</p>' +
       '</div>';
@@ -777,14 +777,79 @@
   /* ------------------------------------------------------------- aide */
 
   Vues.aide = function () {
-    var onglet = V.route().params.onglet === 'partager' ? 'partager' : 'ecrire';
+    // « Pour commencer » est l'onglet par défaut : celui qui ouvre le mode
+    // d'emploi sans savoir ce qu'il cherche est presque toujours un nouveau
+    // du groupe. Les liens « comment écrire » visent /aide/ecrire en clair.
+    var onglets = [
+      ['demarrer', 'Pour commencer', aideDemarrer],
+      ['ecrire', 'Écrire une chanson', aideEcrire],
+      ['partager', 'Partager au groupe', aidePartager]
+    ];
+    var demande = V.route().params.onglet;
+    var choisi = onglets.filter(function (o) { return o[0] === demande; })[0] || onglets[0];
     var h = '<h1 class="h1">Mode d’emploi</h1>' +
-      '<div class="onglets">' +
-      '<a class="onglet' + (onglet === 'ecrire' ? ' actif' : '') + '" href="#/aide">Écrire une chanson</a>' +
-      '<a class="onglet' + (onglet === 'partager' ? ' actif' : '') + '" href="#/aide/partager">Partager au groupe</a>' +
-      '</div>';
-    app.innerHTML = h + (onglet === 'partager' ? aidePartager() : aideEcrire());
+      '<div class="onglets">' + onglets.map(function (o) {
+        return '<a class="onglet' + (o === choisi ? ' actif' : '') + '" href="#/aide/' + o[0] + '">' +
+          esc(o[1]) + '</a>';
+      }).join('') + '</div>';
+    app.innerHTML = h + choisi[2]();
   };
+
+  /** L'onglet qu'un musicien lit le jour où on lui donne l'adresse. */
+  function aideDemarrer() {
+    var h = '<div class="encart"><p><b>C’est le carnet du groupe.</b> Les paroles, les accords ' +
+      'au-dessus de la bonne syllabe, la tonalité et le tempo de chaque morceau. ' +
+      '<b>Ça marche sans réseau</b> — c’est fait pour les caves de répète. ' +
+      'Pas de compte, pas d’inscription, rien à installer depuis un store.</p></div>';
+
+    h += '<h2 class="sect">La seule chose à faire maintenant</h2>' +
+      '<p class="aide">Menu de ton navigateur → <b>Ajouter à l’écran d’accueil</b>. ' +
+      'Ça transforme la page en vraie app, et <b>c’est ce qui la rend utilisable hors réseau</b>.</p>' +
+      '<div class="encart attention"><p>L’app installée a sa <b>propre mémoire</b>, séparée de celle ' +
+      'du navigateur. Si le répertoire du groupe te redemande la phrase une fois installée, ' +
+      'c’est normal : tape-la une dernière fois, elle y restera.</p></div>';
+
+    h += '<h2 class="sect">Lire une chanson</h2>' +
+      '<p class="aide">Ouvre un titre. La barre au-dessus du texte fait tout le travail.</p>' +
+      '<div class="regles">' +
+      regle('−0+', 'Transposer', 'Monte ou descend <b>tous</b> les accords d’un demi-ton. ' +
+        'Si le morceau est trop haut ou trop bas pour ta voix, c’est là. Le chiffre du milieu remet à zéro.') +
+      regle('⌗', 'Diagrammes d’accords', 'Affiche les positions sur le manche — pratique quand tombe ' +
+        'un accord que tu ne connais pas.') +
+      regle('A±', 'Taille du texte', 'À régler une fois : c’est retenu pour toutes les chansons.') +
+      regle('▶', 'Défilement automatique', 'Le texte descend tout seul pendant que tu joues, à la ' +
+        'vitesse que tu choisis. Les mains restent sur l’instrument.') +
+      regle('♩', 'Métronome', 'Au tempo de la chanson, déjà réglé.') +
+      regle('♫', 'L’instru', 'Ouvre l’instrumental du morceau chez son producteur. C’est là que tu ' +
+        'le télécharges si tu veux travailler dessus chez toi.') +
+      regle('⋯', 'Le reste', '<b>Mode scène</b> (voir plus bas), copier le texte pour l’envoyer, ' +
+        'télécharger la chanson, ou l’imprimer en PDF.') +
+      '</div>';
+
+    h += '<h2 class="sect">En répète et sur scène</h2>' +
+      '<ul class="puces">' +
+      '<li><b>Mode scène</b> — menu <b>⋯</b> → <i>Mode scène</i>. Plein écran, gros texte, et ' +
+      '<b>l’écran ne s’éteint plus</b>. C’est le mode à utiliser quand tu joues.</li>' +
+      '<li><b>L’accordeur</b> — le <b>♪</b> en haut de l’accueil. Un vrai accordeur par le micro, ' +
+      'avec les accordages courants (standard, drop D, drop C…). Plus besoin d’une appli à part.</li>' +
+      '<li><b>Les setlists</b> — l’ordre de passage d’une répète ou d’un concert, et on enchaîne ' +
+      'd’une chanson à l’autre sans revenir à la liste. Tes setlists sont à toi, personne ne les voit.</li>' +
+      '</ul>';
+
+    h += '<h2 class="sect">Deux choses à savoir</h2>' +
+      '<div class="encart attention"><p><b>N’importe rien.</b> Si on t’envoie un fichier ou un lien ' +
+      'de partage d’une chanson, ne l’importe pas : tu te ferais une <b>copie figée</b> qui ne ' +
+      'recevra jamais les corrections. Le répertoire du groupe, lui, se relit à chaque ouverture — ' +
+      'tu ouvres l’app, c’est à jour.</p></div>' +
+      '<p class="aide"><b>Les chansons du groupe sont en lecture seule</b>, pour qu’un seul ' +
+      'exemplaire fasse foi. Si tu vois une faute, dis-le à celui qui tient le répertoire.</p>' +
+      '<p class="aide">Mais si tu veux <b>une version annotée pour toi</b> — ta transposition, tes ' +
+      'repères — le bouton <b>Copier</b> t’en fait un exemplaire modifiable dans <i>Mes chansons</i>. ' +
+      'Et tu peux y écrire tes propres morceaux : ils restent sur ton téléphone, personne ne les voit.</p>';
+
+    h += '<p class="centre"><a class="btn" href="#/aide/ecrire">Écrire une chanson →</a></p>';
+    return h;
+  }
 
   function aideEcrire() {
     var exemple = [
@@ -986,7 +1051,7 @@
       'et garde le fichier quelque part. Le même écran sait le relire.</p>';
 
     h += '<p class="centre"><a class="btn primaire" href="#/">Retour au carnet</a> ' +
-      '<a class="btn" href="#/aide">Comment écrire une chanson →</a></p>';
+      '<a class="btn" href="#/aide/ecrire">Comment écrire une chanson →</a></p>';
     return h;
   }
 

@@ -40,7 +40,7 @@
     if (seg[0] === 'sets') return { nom: 'setlists', params: q };
     if (seg[0] === 'reglages') return { nom: 'reglages', params: q };
     if (seg[0] === 'accordeur') return { nom: 'accordeur', params: q };
-    if (seg[0] === 'aide') { q.onglet = seg[1] || 'ecrire'; return { nom: 'aide', params: q }; }
+    if (seg[0] === 'aide') { q.onglet = seg[1] || 'demarrer'; return { nom: 'aide', params: q }; }
     if (seg[0] === 'nouveau') return { nom: 'editeur', params: { id: 'new' } };
     return { nom: 'bib', params: q };
   }
@@ -128,7 +128,7 @@
       h += vide(
         state.chansons.length || K.groupe.length ? 'Rien ne correspond.' : 'Ton carnet est vide.',
         state.chansons.length || K.groupe.length ? 'Essaie un autre mot, ou enlève le filtre.' :
-          'Commence par <a href="#/nouveau">écrire une chanson</a>, ou jette un œil à <a href="#/aide">la syntaxe</a>.'
+          'Commence par <a href="#/nouveau">écrire une chanson</a>, ou jette un œil à <a href="#/aide/ecrire">la syntaxe</a>.'
       );
     } else {
       h += '<ul class="liste">' + liste.map(carte).join('') + '</ul>';
