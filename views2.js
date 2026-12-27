@@ -1032,6 +1032,7 @@
         : '<p class="aide">Aucune tonalité renseignée pour l’instant.</p>';
       h += '<div class="encart attention"><p><b>Annonce toujours ce qui sonne, pas ta forme.</b> ' +
         'Capo 2 avec une forme de Am, le groupe entend un Bm. Le bassiste n’a pas de capo.</p></div>';
+      h += accordagesAlternatifs();
     }
 
     if (inst.id === 'clavier') {
@@ -1074,6 +1075,65 @@
         'fois trop rapide, travaille-le à la moitié : tu tomberas juste.</p></div>';
     }
 
+    return h;
+  }
+
+  /* Ce que chaque accordage change POUR LES ACCORDS — la seule question qui
+     intéresse un guitariste qui hésite à desserrer ses mécaniques. Les noms
+     de cordes sont lus dans la table de l'accordeur, pas recopiés : si un
+     accordage s'ajoute là-bas, il apparaît ici. */
+  var INFO_ACCORDAGE = {
+    standard: {
+      quoi: 'La référence. Toutes les formes ouvertes que tout le monde apprend — Am, E, G, C, D — ' +
+            'sont dessinées pour lui, et les diagrammes de cette app aussi.',
+      sert: 'Tout. Commence et reste ici tant que tu n’as pas une raison précise d’en partir.'
+    },
+    dropd: {
+      quoi: 'Seule la 6e corde descend d’un ton. Les trois cordes graves deviennent Ré–La–Ré, ' +
+            'donc <b>une power chord se barre d’un seul doigt</b> à n’importe quelle case. ' +
+            'Ré majeur et Ré mineur gagnent une basse beaucoup plus profonde. ' +
+            '<b>Les cordes 1 à 5 ne bougent pas</b> : toutes tes autres formes restent valables. ' +
+            'En revanche, les formes qui utilisent la 6e corde à vide — E, G — sont à refaire.',
+      sert: 'Les riffs lourds, et le fingerstyle en Ré. C’est l’accordage le moins cher à adopter : ' +
+            'tu ne perds presque rien.'
+    },
+    dropc: {
+      quoi: 'C’est le Drop D descendu d’un ton de plus. <b>Les formes sont exactement les mêmes ' +
+            'qu’en Drop D</b> — seuls les noms changent : ce que tu doigtes comme un Ré sonne un Do. ' +
+            'Apprends le Drop D et celui-ci est gratuit, il suffit de retrancher deux demi-tons.',
+      sert: 'Un son plus sombre et plus lourd, et une tessiture qui va mieux à une voix grave. ' +
+            'Prévois des cordes plus épaisses : détendues, elles frisent et sonnent faux.'
+    },
+    dadgad: {
+      quoi: 'Le seul vraiment différent. À vide, les six cordes donnent Ré–La–Ré–Sol–La–Ré, ' +
+            'soit un <b>Ré sus4</b> : ni majeur, ni mineur. C’est volontairement ambigu, et c’est ' +
+            'tout son charme. <b>Tes formes standard ne marchent plus</b> ; tu les échanges contre ' +
+            'des barrés d’un doigt et des cordes à vide qui bourdonnent sous tout ce que tu joues.',
+      sert: 'Le folk celtique, le fingerstyle planant, tout ce qui vit sur un bourdon. ' +
+            'À essayer quand tu cherches une couleur, pas quand tu cherches à jouer plus vite.'
+    }
+  };
+
+  function accordagesAlternatifs() {
+    var l = (window.Accordeur && Accordeur.ACCORDAGES) || [];
+    if (!l.length) return '';
+    var h = '<h2 class="sect">Les accordages, et ce qu’ils changent aux accords</h2>' +
+      '<p class="aide">Du plus général au plus particulier. L’accordeur de l’app sait régler ' +
+      'les quatre.</p>' +
+      '<div class="tableau"><table><thead><tr><th>Accordage</th>' +
+      '<th>Ce que ça change aux accords</th><th>À quoi ça sert</th></tr></thead><tbody>' +
+      l.map(function (a) {
+        var i = INFO_ACCORDAGE[a.id] || { quoi: '', sert: '' };
+        return '<tr><td data-l="Accordage"><b>' + esc(a.nom) + '</b><br>' +
+          '<span class="pt">' + esc(a.suite) + '</span></td>' +
+          '<td data-l="Aux accords">' + i.quoi + '</td>' +
+          '<td data-l="À quoi ça sert">' + i.sert + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    h += '<div class="encart attention"><p><b>Les diagrammes de cette app sont en accordage ' +
+      'standard, et seulement là.</b> Dès que tu desserres une mécanique, les positions affichées ' +
+      'deviennent fausses — les notes écrites dans les chansons, elles, restent justes, puisqu’elles ' +
+      'disent ce qui doit sonner, pas où poser les doigts.</p></div>';
+    h += '<p class="centre"><a class="btn" href="#/accordeur">Ouvrir l’accordeur →</a></p>';
     return h;
   }
 
@@ -1311,6 +1371,31 @@
       '<h2 class="sect">Ce que ça donne</h2>' +
       '<div class="deux-col"><pre class="code">' + esc(exemple) + '</pre>' +
       '<div class="chanson">' + K.rendu({ contenu: exemple, cle: 'Am' }, 0) + '</div></div>' +
+      '<h2 class="sect">Composer un morceau</h2>' +
+      '<p class="aide"><b>Commence par une contrainte, pas par l’inspiration.</b> Une tonalité, un ' +
+      'tempo, quatre accords, et la décision d’écrire trente secondes — pas un morceau. La page ' +
+      'blanche n’est presque jamais un manque d’idées : c’est un manque de cadre. Plus le cadre est ' +
+      'étroit, plus les idées arrivent vite. C’est exactement ce que te donne une instru toute ' +
+      'faite — le tempo et la tonalité sont décidés avant que tu commences.</p>' +
+      '<p class="aide"><b>Trouve la boucle avant la chanson.</b> Presque tout tient sur quatre ' +
+      'accords répétés. Joue-les dix minutes sans rien chercher, puis chante n’importe quoi ' +
+      'par-dessus — des syllabes, pas des mots. La mélodie qui revient d’elle-même au troisième ' +
+      'tour est la bonne : ton oreille l’a choisie avant ta tête. Enregistre-la tout de suite avec ' +
+      'le bouton <b>🎙</b>, parce que tu l’auras oubliée dans dix minutes.</p>' +
+      '<p class="aide"><b>Écris le refrain en premier.</b> C’est la partie que les gens retiennent, ' +
+      'et la seule qui doive être évidente. Un bon refrain dit <i>une</i> chose, et la dit avec les ' +
+      'mots les plus simples disponibles. Les couplets ont le droit d’être longs et détaillés : ils ' +
+      'racontent, le refrain conclut. Si tu commences par les couplets, tu arrives au refrain ' +
+      'fatigué — et ça s’entend.</p>' +
+      '<p class="aide"><b>Fais varier l’intensité, pas les accords.</b> Le réflexe du débutant est ' +
+      'd’ajouter des accords pour ne pas s’ennuyer. Les morceaux qui marchent font l’inverse : ' +
+      'mêmes accords, mais le couplet est nu et le refrain est plein. Enlève la batterie d’un ' +
+      'couplet, double la voix sur un refrain, laisse un silence avant le dernier. Un morceau se ' +
+      'construit par le contraste entre ses parties, pas par le nombre de ses accords.</p>' +
+      '<p class="aide"><b>Finis-le, même moyen.</b> Un morceau terminé t’apprend plus que dix ' +
+      'débuts géniaux, parce qu’il t’oblige à résoudre les problèmes de fin : comment sortir, ' +
+      'comment ne pas répéter trois fois de trop. Donne-toi une date, pose la dernière note, ' +
+      'enregistre-le, passe au suivant. Tu corrigeras sur le suivant — pas sur celui-là.</p>' +
       '<h2 class="sect">Et ensuite</h2>' +
       '<ul class="puces">' +
       '<li><b>Transposer</b> : les boutons − et + en haut de la chanson. Ça ne touche pas au texte, c’est juste l’affichage. « Figer » dans le menu ⋯ réécrit pour de bon.</li>' +
