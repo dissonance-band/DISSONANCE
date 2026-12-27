@@ -30,5 +30,7 @@ qu'on écoute avant la répète pour se remettre le morceau en tête.
 - Dans l'app, la référence se lit en ligne ; le bouton **⤓** la garde sur
   l'appareil pour la cave de répète.
 
-Le fichier `exemple-grille-blues.m4a` n'est qu'une démonstration synthétisée —
-à supprimer dès que vous déposez de la vraie musique.
+> **À ne pas confondre avec le répertoire.** `repertoire.json` est chiffré :
+> les paroles n'y sont lisibles qu'avec la phrase du groupe. Ce dossier-ci
+> **ne l'est pas** — tout ce qu'on y dépose s'écoute en clair, par n'importe
+> qui. N'y mettez que ce que vous assumez de rendre public.
