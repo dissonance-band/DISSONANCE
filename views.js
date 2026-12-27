@@ -41,6 +41,7 @@
     if (seg[0] === 'reglages') return { nom: 'reglages', params: q };
     if (seg[0] === 'accordeur') return { nom: 'accordeur', params: q };
     if (seg[0] === 'aide') { q.onglet = seg[1] || 'demarrer'; return { nom: 'aide', params: q }; }
+    if (seg[0] === 'theorie') { q.mod = seg[1] || ''; q.quiz = seg[2] === 'quiz'; return { nom: 'theorie', params: q }; }
     if (seg[0] === 'nouveau') return { nom: 'editeur', params: { id: 'new' } };
     return { nom: 'bib', params: q };
   }
@@ -66,6 +67,8 @@
       ? '<a class="tbtn" href="#/sets">Setlists</a>' +
         '<a class="tbtn" href="#/accordeur" title="Accordeur">' +
         '<span class="long">Accordeur</span><span class="court">♪</span></a>' +
+        '<a class="tbtn" href="#/theorie" title="Comprendre le répertoire">' +
+        '<span class="long">Théorie</span><span class="court">🎓</span></a>' +
         '<a class="tbtn" href="#/aide" title="Mode d’emploi">' +
         '<span class="long">Mode d’emploi</span><span class="court">?</span></a>' +
         '<a class="tbtn" href="#/reglages" title="Réglages">⚙</a>'

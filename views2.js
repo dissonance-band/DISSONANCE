@@ -774,6 +774,148 @@
     });
   };
 
+  /* ------------------------------------------------- comprendre le répertoire
+
+     Les leçons et les questions vivent dans theorie.js ; ici, seulement
+     l'écran. La progression est rangée dans les réglages, donc elle suit
+     l'export du carnet et bénéficie du garde-fou de quota de K.save(). */
+
+  function progTheorie() {
+    var r = state.reglages;
+    if (!r.theorie || typeof r.theorie !== 'object') r.theorie = {};
+    return r.theorie;
+  }
+
+  Vues.theorie = function () {
+    var p = V.route().params;
+    var m = p.mod && Theorie.module(p.mod);
+    if (!m) return listeTheorie();
+    if (p.quiz) return quizTheorie(m);
+    return leconTheorie(m);
+  };
+
+  function listeTheorie() {
+    var prog = progTheorie();
+    var faits = Theorie.MODULES.filter(function (m) {
+      var e = prog[m.id]; return e && e.score >= 0.8;
+    }).length;
+
+    var h = '<h1 class="h1">Comprendre le répertoire</h1>' +
+      '<div class="encart"><p><b>Ce n’est pas un cours de solfège.</b> C’est le strict nécessaire ' +
+      'pour se servir de <i>ce</i> carnet : lire une grille, savoir ce qu’est une tonalité, ' +
+      'comprendre ce que font les boutons <b>−</b> et <b>+</b>. Sept modules courts, chacun ' +
+      'suivi de questions.</p></div>' +
+      '<p class="aide"><b>' + faits + ' module' + (faits > 1 ? 's' : '') + ' sur ' +
+      Theorie.MODULES.length + '</b> validé' + (faits > 1 ? 's' : '') +
+      '. Un module est validé à partir de 80 % de bonnes réponses.</p>';
+
+    h += '<ul class="liste">' + Theorie.MODULES.map(function (m, i) {
+      var e = prog[m.id];
+      var etat = !e ? '' :
+        (e.score >= 0.8 ? '✓ ' + Math.round(e.score * 100) + ' %'
+                        : '· ' + Math.round(e.score * 100) + ' %, à refaire');
+      return '<li><a href="#/theorie/' + m.id + '">' +
+        '<span class="t">' + (i + 1) + '. ' + esc(m.titre) + '</span>' +
+        '<span class="m">' + esc(m.resume) + (etat ? ' — ' + etat : '') + '</span></a></li>';
+    }).join('') + '</ul>';
+
+    h += '<div class="encart"><p><b>Pourquoi les questions ne se ressemblent pas.</b> ' +
+      'Chaque module interroge la même notion de plusieurs façons : calculer, reconnaître, ' +
+      'choisir en situation, juger vrai ou faux. Le tirage épuise tous les types avant d’en ' +
+      'répéter un — sinon on apprendrait une position dans une liste, pas une notion. ' +
+      'Le bilan de fin dit lesquels sont passés.</p></div>';
+    app.innerHTML = h;
+  }
+
+  function leconTheorie(m) {
+    var i = Theorie.MODULES.indexOf(m);
+    var suivant = Theorie.MODULES[i + 1];
+    var e = progTheorie()[m.id];
+    var h = '<p class="indic"><a href="#/theorie">← Comprendre le répertoire</a></p>' +
+      '<h1 class="h1">' + esc(m.titre) + '</h1>' +
+      (e ? '<p class="aide">Dernier essai : <b>' + Math.round(e.score * 100) + ' %</b>' +
+           (e.score >= 0.8 ? ' — validé.' : ' — il en faut 80 %.') + '</p>' : '') +
+      m.lecon() +
+      '<p class="centre"><a class="btn primaire" href="#/theorie/' + m.id + '/quiz">' +
+      (e ? 'Refaire les questions' : 'Passer aux questions') + '</a>' +
+      (suivant ? ' <a class="btn" href="#/theorie/' + suivant.id + '">Module suivant →</a>' : '') +
+      '</p>';
+    app.innerHTML = h;
+  }
+
+  function quizTheorie(m) {
+    var questions = Theorie.tirer(m, Theorie.PAR_QUIZ);
+    var n = 0, bonnes = 0;
+    var parType = {};
+
+    function rendre() {
+      if (n >= questions.length) return bilan();
+      var q = questions[n];
+      app.innerHTML = '<p class="indic"><a href="#/theorie/' + m.id + '">← ' + esc(m.titre) + '</a></p>' +
+        '<h1 class="h1">Question ' + (n + 1) + ' sur ' + questions.length + '</h1>' +
+        '<p class="aide">Type : <b>' + esc(q.typeTitre) + '</b></p>' +
+        '<div class="encart"><p>' + q.enonce + '</p></div>' +
+        '<ul class="liste ajout" id="q-choix">' + q.choix.map(function (c, i) {
+          return '<li><button data-c="' + i + '">' + c + '</button></li>';
+        }).join('') + '</ul>';
+      var zone = document.getElementById('q-choix');
+      zone.querySelectorAll('[data-c]').forEach(function (b) {
+        b.onclick = function () { repondre(q, q.choix[+b.dataset.c]); };
+      });
+    }
+
+    function repondre(q, choisi) {
+      var juste = choisi === q.bonne;
+      if (juste) bonnes++;
+      if (!parType[q.type]) parType[q.type] = { titre: q.typeTitre, bon: 0, total: 0 };
+      parType[q.type].total++;
+      if (juste) parType[q.type].bon++;
+
+      app.innerHTML = '<p class="indic"><a href="#/theorie/' + m.id + '">← ' + esc(m.titre) + '</a></p>' +
+        '<h1 class="h1">' + (juste ? '✓ Juste' : '✗ Raté') + '</h1>' +
+        '<div class="encart' + (juste ? '' : ' attention') + '"><p>' + q.enonce + '</p></div>' +
+        (juste ? '' : '<p class="aide">Tu as répondu <b>' + esc(choisi) + '</b>. ' +
+          'La réponse est <b>' + q.bonne + '</b>.</p>') +
+        '<p class="aide">' + q.pourquoi + '</p>' +
+        '<p class="centre"><button class="btn primaire" id="suite">' +
+        (n + 1 >= questions.length ? 'Voir le bilan' : 'Question suivante') + '</button></p>';
+      document.getElementById('suite').onclick = function () { n++; rendre(); };
+    }
+
+    function bilan() {
+      var score = bonnes / questions.length;
+      var prog = progTheorie();
+      var avant = prog[m.id];
+      // On ne garde que le meilleur essai : refaire un quiz ne doit pas punir.
+      if (!avant || score > avant.score) {
+        prog[m.id] = { score: score, total: questions.length, date: Date.now() };
+        K.save();
+      }
+      var types = Object.keys(parType);
+      app.innerHTML = '<p class="indic"><a href="#/theorie">← Comprendre le répertoire</a></p>' +
+        '<h1 class="h1">' + bonnes + ' sur ' + questions.length + '</h1>' +
+        '<div class="encart' + (score >= 0.8 ? '' : ' attention') + '"><p>' +
+        (score >= 0.8 ? '<b>Module validé.</b> ' : '<b>Pas encore.</b> Il faut 80 %. ') +
+        'Tu as vu <b>' + types.length + ' type' + (types.length > 1 ? 's' : '') +
+        ' de questions sur ' + m.questions.length + '</b> — ' +
+        'c’est ce qui distingue une notion comprise d’un réflexe appris par cœur.</p></div>' +
+        '<h2 class="sect">Par type de question</h2>' +
+        '<div class="regles">' + types.map(function (t) {
+          var x = parType[t];
+          var ok = x.bon === x.total;
+          return '<div class="regle"><code class="sym">' + (ok ? '✓' : x.bon + '/' + x.total) +
+            '</code><div><b>' + esc(x.titre) + '</b><p>' +
+            (ok ? 'Passé.' : 'À revoir : ' + (x.total - x.bon) + ' erreur' +
+              (x.total - x.bon > 1 ? 's' : '') + ' sur ' + x.total + '.') +
+            '</p></div></div>';
+        }).join('') + '</div>' +
+        '<p class="centre"><a class="btn primaire" href="#/theorie/' + m.id + '/quiz">Recommencer</a> ' +
+        '<a class="btn" href="#/theorie">Tous les modules</a></p>';
+    }
+
+    rendre();
+  }
+
   /* ------------------------------------------------------------- aide */
 
   Vues.aide = function () {
@@ -848,7 +990,12 @@
       'repères — le bouton <b>Copier</b> t’en fait un exemplaire modifiable dans <i>Mes chansons</i>. ' +
       'Et tu peux y écrire tes propres morceaux : ils restent sur ton téléphone, personne ne les voit.</p>';
 
-    h += '<p class="centre"><a class="btn" href="#/aide/ecrire">Écrire une chanson →</a></p>';
+    h += '<h2 class="sect">Si la théorie te manque</h2>' +
+      '<p class="aide">Tu n’as pas besoin de savoir lire la musique pour te servir de ce carnet. ' +
+      'Mais si « en Am », « transposer » ou « capo » ne te disent rien, sept modules courts sont ' +
+      'faits pour ça, chacun suivi de questions.</p>' +
+      '<p class="centre"><a class="btn primaire" href="#/theorie">Comprendre le répertoire →</a> ' +
+      '<a class="btn" href="#/aide/ecrire">Écrire une chanson →</a></p>';
     return h;
   }
 
