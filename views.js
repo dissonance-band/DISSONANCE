@@ -42,6 +42,7 @@
     if (seg[0] === 'accordeur') return { nom: 'accordeur', params: q };
     if (seg[0] === 'aide') { q.onglet = seg[1] || 'demarrer'; return { nom: 'aide', params: q }; }
     if (seg[0] === 'theorie') { q.mod = seg[1] || ''; q.quiz = seg[2] === 'quiz'; return { nom: 'theorie', params: q }; }
+    if (seg[0] === 'instruments') { q.inst = seg[1] || ''; return { nom: 'instruments', params: q }; }
     if (seg[0] === 'nouveau') return { nom: 'editeur', params: { id: 'new' } };
     return { nom: 'bib', params: q };
   }

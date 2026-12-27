@@ -819,6 +819,8 @@
         '<span class="m">' + esc(m.resume) + (etat ? ' — ' + etat : '') + '</span></a></li>';
     }).join('') + '</ul>';
 
+    h += '<p class="centre"><a class="btn" href="#/instruments">Ce que ce répertoire demande →</a></p>';
+
     h += '<div class="encart"><p><b>Pourquoi les questions ne se ressemblent pas.</b> ' +
       'Chaque module interroge la même notion de plusieurs façons : calculer, reconnaître, ' +
       'choisir en situation, juger vrai ou faux. Le tirage épuise tous les types avant d’en ' +
@@ -914,6 +916,176 @@
     }
 
     rendre();
+  }
+
+  /* ------------------------------------------- ce que le répertoire demande
+
+     Un écran par instrument, entièrement calculé sur les chansons réellement
+     présentes. Si le répertoire du groupe est verrouillé, il ne voit que les
+     chansons perso — et le dit. Si aucun accord n'est encore écrit, il le dit
+     aussi, au lieu d'afficher un tableau vide. */
+
+  var INSTRUMENTS = [
+    { id: 'guitare', nom: 'Guitare', emoji: '🎸' },
+    { id: 'clavier', nom: 'Piano / clavier', emoji: '🎹' },
+    { id: 'voix', nom: 'Voix', emoji: '🎤' },
+    { id: 'batterie', nom: 'Batterie', emoji: '🥁' }
+  ];
+
+  Vues.instruments = function () {
+    var p = V.route().params;
+    var inst = INSTRUMENTS.filter(function (i) { return i.id === p.inst; })[0];
+    var chansons = K.toutes();
+    var po = Theorie.portrait(chansons);
+    app.innerHTML = inst ? ecranInstrument(inst, po, chansons) : accueilInstruments(po);
+  };
+
+  function barreChiffres(po) {
+    if (!po.avecBpm.length && !po.avecCle.length) return '';
+    var lent = po.avecBpm[0], vite = po.avecBpm[po.avecBpm.length - 1];
+    return '<div class="regles">' +
+      regle(String(po.total), 'morceaux au répertoire',
+        po.avecCle.length + ' avec une tonalité renseignée, dont <b>' + po.mineures +
+        ' en mineur</b> et ' + po.majeures + ' en majeur.') +
+      (po.avecBpm.length ? regle(lent.bpm + '–' + vite.bpm, 'battements par minute',
+        'Du plus lent — <b>' + esc(lent.titre) + '</b> à ' + lent.bpm + ' — au plus rapide — <b>' +
+        esc(vite.titre) + '</b> à ' + vite.bpm + '.') : '') +
+      regle(String(po.accordsTries.length), 'accords différents',
+        po.accordsTries.length
+          ? 'Sur ' + po.nbAccords + ' accords écrits en tout dans le répertoire.'
+          : 'Aucun accord n’est encore écrit dans les paroles. Tant qu’il n’y en a pas, ' +
+            'cet écran ne peut rien dire sur les positions à travailler.') +
+      '</div>';
+  }
+
+  function accueilInstruments(po) {
+    var h = '<h1 class="h1">Ce que ce répertoire demande</h1>' +
+      '<div class="encart"><p>Tout ce qui suit est <b>calculé sur vos chansons</b>, pas écrit ' +
+      'd’avance. Si une tonalité change ou si des accords s’ajoutent, cet écran suit.</p></div>' +
+      barreChiffres(po);
+
+    if (!po.total) {
+      h += vide('Rien à analyser.', 'Le carnet est vide, ou le répertoire du groupe est encore ' +
+        'verrouillé — dans ce cas, entre la phrase depuis l’accueil.');
+      app.innerHTML = h; return h;
+    }
+
+    h += '<h2 class="sect">Par instrument</h2>' +
+      '<ul class="liste">' + INSTRUMENTS.map(function (i) {
+        return '<li><a href="#/instruments/' + i.id + '">' +
+          '<span class="t">' + i.emoji + ' ' + i.nom + '</span>' +
+          '<span class="m">' + esc(resumeInstrument(i.id, po)) + '</span></a></li>';
+      }).join('') + '</ul>';
+    return h;
+  }
+
+  function resumeInstrument(id, po) {
+    if (id === 'guitare') return po.accordsTries.length
+      ? po.accordsTries.length + ' accords à tenir, et où poser le capo'
+      : 'Où poser le capo pour chaque tonalité';
+    if (id === 'clavier') return 'Les mêmes accords, en notes';
+    if (id === 'voix') return po.avecCle.length + ' tonalités à essayer avant d’apprendre';
+    return po.avecBpm.length ? 'Les tempos, du plus lent au plus rapide' : 'Les tempos';
+  }
+
+  function ecranInstrument(inst, po, chansons) {
+    var h = '<p class="indic"><a href="#/instruments">← Ce que ce répertoire demande</a></p>' +
+      '<h1 class="h1">' + inst.emoji + ' ' + inst.nom + '</h1>';
+
+    if (inst.id === 'guitare' || inst.id === 'clavier') {
+      if (!po.accordsTries.length) {
+        h += '<div class="encart attention"><p><b>Aucun accord n’est écrit dans le répertoire ' +
+          'pour l’instant.</b> Les paroles sont là, les accords non. Dès qu’ils seront posés entre ' +
+          'crochets — <code>[Am]comme ça</code> — cet écran listera ceux qui reviennent le plus, ' +
+          'et c’est par ceux-là qu’il faudra commencer.</p></div>';
+      } else {
+        h += '<h2 class="sect">Les accords à tenir, du plus fréquent au plus rare</h2>' +
+          '<p class="aide">Travaille-les dans cet ordre : les premiers ouvrent le plus de morceaux.</p>' +
+          '<div class="accords-bar">' + po.accordsTries.map(function (a) {
+            return '<span class="acc-chip"><b>' + esc(a) + '</b> <i>×' + po.accords[a] + '</i></span>';
+          }).join('') + '</div>';
+        if (inst.id === 'guitare' && state.reglages.diagrammes !== false) {
+          h += '<div class="dia-rang">' + po.accordsTries.slice(0, 8).map(function (a) {
+            var d = C.diagram ? C.diagram(a) : '';
+            return d ? '<div class="dia-case">' + d + '</div>' : '';
+          }).join('') + '</div>';
+        }
+      }
+    }
+
+    if (inst.id === 'guitare') {
+      var avecCapo = po.avecCle.filter(function (c) { return Theorie.capoPour(c.cle).length; });
+      h += '<h2 class="sect">Où poser le capo</h2>' +
+        '<p class="aide">Certaines tonalités sont pénibles en position ouverte. Voici, pour chaque ' +
+        'morceau, les capos qui te laissent jouer des formes faciles.</p>';
+      h += avecCapo.length
+        ? '<div class="tableau"><table><thead><tr><th>Morceau</th><th>Tonalité</th>' +
+          '<th>Capo, et la forme à faire</th></tr></thead><tbody>' +
+          avecCapo.map(function (c) {
+            var l = Theorie.capoPour(c.cle).map(function (x) {
+              return '<b>capo ' + x.capo + '</b> → formes de ' + x.forme;
+            }).join('<br>');
+            return '<tr><td data-l="Morceau">' + esc(c.titre) + '</td>' +
+              '<td data-l="Tonalité">' + esc(c.cle) + '</td>' +
+              '<td data-l="Capo">' + l + '</td></tr>';
+          }).join('') + '</tbody></table></div>'
+        : '<p class="aide">Aucune tonalité renseignée pour l’instant.</p>';
+      h += '<div class="encart attention"><p><b>Annonce toujours ce qui sonne, pas ta forme.</b> ' +
+        'Capo 2 avec une forme de Am, le groupe entend un Bm. Le bassiste n’a pas de capo.</p></div>';
+    }
+
+    if (inst.id === 'clavier') {
+      h += '<h2 class="sect">Les tonalités du répertoire</h2>' +
+        listeTonalites(po) +
+        '<div class="encart"><p>Au clavier, pas de capo ni de position difficile : toutes les ' +
+        'tonalités se valent en difficulté de doigts. Ce qui change, c’est le nombre de touches ' +
+        'noires — et ça, c’est une affaire d’habitude, pas de technique.</p></div>';
+    }
+
+    if (inst.id === 'voix') {
+      h += '<h2 class="sect">Les tonalités à essayer</h2>' +
+        '<p class="aide">La tonalité dit en gros où se situe le morceau en hauteur. Avant ' +
+        'd’apprendre un texte, chante le refrain et vois s’il passe.</p>' +
+        listeTonalites(po) +
+        '<div class="encart"><p><b>La règle qui évite de tout réapprendre :</b> teste la ' +
+        'transposition <i>avant</i> de travailler le morceau. Les boutons <b>−</b> et <b>+</b> de ' +
+        'la barre déplacent tous les accords d’un coup. Un ou deux demi-tons suffisent presque ' +
+        'toujours — après coup, tout le monde a déjà mémorisé des positions à refaire.</p></div>';
+    }
+
+    if (inst.id === 'batterie') {
+      h += '<h2 class="sect">Les tempos, du plus lent au plus rapide</h2>';
+      h += po.avecBpm.length
+        ? '<div class="tableau"><table><thead><tr><th>Morceau</th><th>Tempo</th>' +
+          '<th>Ce que ça donne</th></tr></thead><tbody>' + po.avecBpm.map(function (c) {
+            var moitie = c.bpm >= 140 ? Math.round(c.bpm / 2) : 0;
+            return '<tr><td data-l="Morceau">' + esc(c.titre) + '</td>' +
+              '<td data-l="Tempo"><b>' + c.bpm + '</b> bpm</td>' +
+              '<td data-l="Ressenti">' + (moitie
+                ? 'souvent ressenti en <b>' + moitie + '</b> — tempo compté en double'
+                : '—') + '</td></tr>';
+          }).join('') + '</tbody></table></div>'
+        : '<p class="aide">Aucun tempo renseigné pour l’instant.</p>';
+      h += '<div class="encart"><p>Le bouton <b>♩</b> dans la barre d’une chanson lance un ' +
+        'métronome déjà réglé sur son tempo. C’est toi qui donnes le départ au groupe : le ' +
+        'décompte donne la vitesse <i>et</i> le début de la mesure d’un seul geste.</p></div>';
+      h += '<div class="encart attention"><p><b>Un tempo noté 186 ne se joue pas à 186.</b> ' +
+        'Beaucoup de beats sont notés au double de ce qu’on ressent. Si le morceau paraît deux ' +
+        'fois trop rapide, travaille-le à la moitié : tu tomberas juste.</p></div>';
+    }
+
+    return h;
+  }
+
+  function listeTonalites(po) {
+    if (!po.avecCle.length) return '<p class="aide">Aucune tonalité renseignée pour l’instant.</p>';
+    return '<div class="tableau"><table><thead><tr><th>Morceau</th><th>Tonalité</th>' +
+      '<th>Couleur</th></tr></thead><tbody>' + po.avecCle.map(function (c) {
+        var min = /m$/.test(c.cle) && !/maj/.test(c.cle);
+        return '<tr><td data-l="Morceau">' + esc(c.titre) + '</td>' +
+          '<td data-l="Tonalité"><b>' + esc(c.cle) + '</b></td>' +
+          '<td data-l="Couleur">' + (min ? 'mineur' : 'majeur') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
   }
 
   /* ------------------------------------------------------------- aide */

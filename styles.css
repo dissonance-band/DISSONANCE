@@ -938,3 +938,16 @@ body.scene .ch { font-size: .76em; }
   border-radius: var(--rayon);
 }
 .feuille .menu input[type="password"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Ce que le répertoire demande : la frise des accords et la rangée de diagrammes. */
+.accords-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.acc-chip {
+  display: inline-flex; align-items: baseline; gap: 5px; padding: 6px 11px;
+  background: var(--fond-2); border: 1px solid var(--trait); border-radius: 999px;
+  font-family: var(--mono); font-size: 14px;
+}
+.acc-chip b { color: var(--accent); }
+.acc-chip i { color: var(--doux); font-style: normal; font-size: 12.5px; }
+.dia-rang { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.dia-rang .dia-case { background: var(--fond-2); border: 1px solid var(--trait);
+  border-radius: var(--rayon); padding: 8px 10px; }

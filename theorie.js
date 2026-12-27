@@ -680,11 +680,94 @@
     return MODULES.filter(function (m) { return m.id === id; })[0] || null;
   }
 
+  /* ------------------------------------------- ce que le répertoire demande
+
+     Tout ici est CALCULÉ sur les chansons réellement présentes. Rien n'est
+     écrit d'avance : le jour où une chanson change de tonalité ou gagne des
+     accords, l'écran suit. Et quand une donnée manque — pas encore d'accords
+     dans le carnet — on le dit, au lieu d'inventer. */
+
+  /* Les formes ouvertes qu'un guitariste débutant tient vraiment. Au-delà de
+     la case 5, le capo étouffe le son et n'a plus d'intérêt. */
+  var FORMES_MIN = ['Am', 'Em', 'Dm'];
+  var FORMES_MAJ = ['C', 'G', 'D', 'A', 'E'];
+  var CAPO_MAX = 5;
+
+  function hauteurDe(nom) {
+    var c = C.parse(nom.replace(/m$/, ''));
+    return c ? c.root : null;
+  }
+
+  /** Les capos qui permettent de jouer `cle` avec une forme ouverte. */
+  function capoPour(cle) {
+    if (!cle) return [];
+    var mineur = /m$/.test(cle) && !/maj/.test(cle);
+    var cible = hauteurDe(cle);
+    if (cible === null) return [];
+    var formes = mineur ? FORMES_MIN : FORMES_MAJ;
+    var out = [];
+    formes.forEach(function (f) {
+      var ecart = ((cible - hauteurDe(f)) % 12 + 12) % 12;
+      if (ecart <= CAPO_MAX) out.push({ capo: ecart, forme: f });
+    });
+    return out.sort(function (x, y) { return x.capo - y.capo; });
+  }
+
+  /** Tous les accords écrits dans une chanson, avec leur nombre d'apparitions. */
+  function accordsDe(chanson) {
+    var compte = {};
+    var blocs = (window.Carnet && window.Carnet.analyser)
+      ? window.Carnet.analyser(chanson.contenu) : [];
+    blocs.forEach(function (b) {
+      // Même découpage que `accordsUtilises` dans app.js : une cellule d'accord
+      // peut en contenir plusieurs, séparés par des espaces.
+      var toks = [];
+      if (b.type === 'ligne' && b.paires) {
+        b.paires.forEach(function (p) { if (p.accord) toks = toks.concat(p.accord.split(/\s+/)); });
+      } else if (b.type === 'accords' && b.mots) {
+        toks = b.mots;
+      }
+      toks.forEach(function (t) {
+        if (!C.isChord(t)) return;
+        compte[t] = (compte[t] || 0) + 1;
+      });
+    });
+    return compte;
+  }
+
+  /** Le portrait chiffré du répertoire : tonalités, tempos, accords. */
+  function portrait(chansons) {
+    var avecCle = [], avecBpm = [], accords = {}, nbAccords = 0;
+    (chansons || []).forEach(function (ch) {
+      if (ch.cle) avecCle.push(ch);
+      var bpm = parseInt(ch.bpm, 10);
+      if (bpm > 0) avecBpm.push({ titre: ch.titre, bpm: bpm });
+      var a = accordsDe(ch);
+      Object.keys(a).forEach(function (k) {
+        accords[k] = (accords[k] || 0) + a[k];
+        nbAccords += a[k];
+      });
+    });
+    avecBpm.sort(function (a, b) { return a.bpm - b.bpm; });
+    var mineures = avecCle.filter(function (c) { return /m$/.test(c.cle) && !/maj/.test(c.cle); });
+    var classes = Object.keys(accords).sort(function (a, b) { return accords[b] - accords[a]; });
+    return {
+      total: (chansons || []).length,
+      avecCle: avecCle, avecBpm: avecBpm,
+      mineures: mineures.length, majeures: avecCle.length - mineures.length,
+      accords: accords, accordsTries: classes, nbAccords: nbAccords
+    };
+  }
+
   window.Theorie = {
     MODULES: MODULES,
     module: module,
     tirer: tirer,
     melanger: melanger,
-    PAR_QUIZ: 8
+    PAR_QUIZ: 8,
+    portrait: portrait,
+    capoPour: capoPour,
+    accordsDe: accordsDe,
+    CAPO_MAX: CAPO_MAX
   };
 })();
