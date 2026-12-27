@@ -107,6 +107,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (max-width: 560px) {
   .tbtn .long { display: none; }
   .tbtn .court { display: inline; font-size: 16px; line-height: 1; }
+  /* Au doigt, 34 px de haut se ratent. Apple recommande 44 : on agrandit la
+     zone tactile par le haut et le bas, sans toucher à la largeur — la barre
+     en compte cinq et il n'y a pas 50 px à distribuer sur un écran de 375. */
+  .tbtn { display: inline-flex; align-items: center; justify-content: center;
+          min-height: 44px; padding-top: 0; padding-bottom: 0; }
 }
 /* Quatre entrées plus le nom du groupe : à 375 px, chaque pixel compte. */
 @media (max-width: 430px) {
